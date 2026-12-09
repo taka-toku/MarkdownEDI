@@ -1,4 +1,4 @@
-# Markdown Studio
+# MarkdownEDI
 
 [English](README.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Português](README.pt.md)
 
@@ -13,6 +13,7 @@
 - **查找与替换** — 在预览模式（全文）和表格编辑模式下均可使用
 - **字体与显示设置** — 可调整字体（包括 Meiryo、Yu Gothic、MS PMincho 等日文字体）、字号和行高
 - **导出** — PDF、HTML、Word（.docx）以及富文本（带格式）剪贴板复制
+- **命令行转换** — 无需打开 GUI，即可将 `.md` 文件或文件夹（配合 `-r`）转换为 HTML（[命令行用法](#命令行用法)）
 - **文件树** — 打开文件夹，浏览并在 `.md` 文件之间切换
 - **主题** — 明亮 / 暗黑切换
 - **隐藏编辑器** — 切换为仅预览模式（Ctrl+\\）
@@ -24,13 +25,13 @@
 
 **Windows 64 位便携版（无需安装）：**
 
-[markdown-sheet-v1.6.0.exe.dat](https://github.com/5843435/markdown-sheet/raw/main/markdown-sheet-v1.6.0.exe.dat)
+[MarkdownEDI-v1.0.0.exe.dat](https://github.com/taka-toku/MarkdownEDI/raw/main/MarkdownEDI-v1.0.0.exe.dat)
 
 > 以 `.dat` 扩展名分发，适用于从 GitHub Releases 下载被屏蔽的环境。
 
 ### 安装步骤
 1. 从上方链接下载
-2. 将文件重命名为 `markdown-sheet.exe`
+2. 将文件重命名为 `MarkdownEDI.exe`
 3. **右键点击该 exe → 属性 → 在“安全：此文件来自…”下勾选“解除锁定”→ 确定**
 4. 双击运行
 
@@ -57,12 +58,36 @@ npm run tauri build
 | --- | --- |
 | 框架 | Tauri 2 + React 19 |
 | 语言 | TypeScript |
-| 构建工具 | Vite 6 |
-| Markdown 解析器 | marked v17 (GFM) |
+| 构建工具 | Vite 8 |
+| Markdown 解析器 | marked v18 (GFM) |
 | 图表 | Mermaid v11 |
 | 语法高亮 | highlight.js |
 | PDF 导出 | html2pdf.js |
 | 国际化 | 轻量级自定义 i18n（7 种语言，无运行时依赖） |
+
+## 命令行用法
+
+无需打开 GUI，即可将 Markdown 转换为 HTML。仅在指定 `-o` 时才会执行转换。
+
+```bash
+# 单个文件
+MarkdownEDI notes.md -o notes.html
+
+# 转换文件夹直接包含的所有 .md / .markdown 文件
+MarkdownEDI docs -o docs-html
+
+# 同时转换子文件夹，并在输出文件夹中保持相同的目录结构
+MarkdownEDI docs -o docs-html -r
+```
+
+- `-o`、`--output <PATH>`：单个文件输入时为输出文件，文件夹输入时为输出文件夹。转换时必须指定。
+- `-r`、`--recursive`：仅对文件夹输入有效，同时转换子文件夹。跳过隐藏文件夹。
+- 不带 `-o` 的 `MarkdownEDI notes.md` 仍会启动 GUI。
+- 文件夹输入未指定 `-o` 会报错。
+
+命令行会输出每个已转换的文件；若有文件失败，则以退出码 1 结束。
+
+数学公式（`$...$`、`$$...$$`、```` ```math ````）和 Mermaid 图表会嵌入输出的 HTML 中，因此离线也能显示。代码块使用 [syntect](https://github.com/trishume/syntect) 进行语法高亮（内联颜色）。
 
 ## 键盘快捷键
 
@@ -115,7 +140,7 @@ graph LR
             subgraph HOOKS["Shared logic"]
                 UTE["Table edit helpers"]
                 UUR["Undo / redo"]
-                MDPJS["Text parsing (sub-process)"]
+                MDPJS["Text parsing (markdownParser.ts)"]
             end
 
             subgraph EXTLIB["External libraries"]
@@ -168,8 +193,8 @@ flowchart LR
     end
 
     subgraph TABLE_FLOW["Table editing"]
-        TABLED["TableEditor\n(Excel-like UI)"]
-        UNDO["useUndoRedo\nsnapshot management"]
+        TABLED["Inline cell editing\n(MarkdownPreview)"]
+        UNDO["Undo stack\n(App.tsx)"]
         REBUILD["rebuildDocument()\nMarkdown rebuild"]
     end
 
@@ -197,14 +222,13 @@ graph TD
     App --> Toolbar["Toolbar\nSave, Undo, Theme, Export"]
     App --> FileTree["FileTree\n.md file list"]
     App --> SearchReplace["SearchReplace\ntext mode / table mode"]
-    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings"]
-    App --> TableEditor["TableEditor\ncell edit, Tab nav\ncontext menu"]
-
-    TableEditor --> ContextMenu["ContextMenu\nadd/remove rows & cols"]
-
-    App -..->|uses| useTableEditor["useTableEditor\nupdateCell / addRow\naddColumn / deleteRow"]
-    useTableEditor -..->|uses| useUndoRedo["useUndoRedo(T)\npush / undo / redo / reset"]
+    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings\ninline cell editing"]
+    App --> TableContextMenu["TableContextMenu\nCSV export, add/remove rows & cols"]
 ```
+
+## 致谢
+
+本仓库 fork 自 [5843435/markdown-sheet](https://github.com/5843435/markdown-sheet)。感谢原作者创建了这个项目。
 
 ## 许可证
 

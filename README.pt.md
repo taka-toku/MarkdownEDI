@@ -1,4 +1,4 @@
-# Markdown Studio
+# MarkdownEDI
 
 [English](README.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [Español](README.es.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · **Português**
 
@@ -13,6 +13,7 @@ Um editor de Markdown para desktop Windows, construído com Tauri 2 + React.
 - **Localizar e substituir** — funciona tanto no modo de pré-visualização (texto completo) quanto no modo de edição de tabelas
 - **Configurações de fonte e exibição** — fontes ajustáveis (incluindo fontes japonesas como Meiryo, Yu Gothic, MS PMincho), tamanho da fonte e altura da linha
 - **Exportação** — PDF, HTML, Word (.docx) e cópia rica (formatada) para a área de transferência
+- **Conversão por linha de comando** — converta arquivos `.md` ou pastas (com `-r`) para HTML sem abrir a interface gráfica ([Uso pela linha de comando](#uso-pela-linha-de-comando))
 - **Árvore de arquivos** — abra uma pasta e navegue/alterne entre arquivos `.md`
 - **Tema** — alternância claro / escuro
 - **Ocultar editor** — alterne para o modo somente pré-visualização (Ctrl+\\)
@@ -24,13 +25,13 @@ Um editor de Markdown para desktop Windows, construído com Tauri 2 + React.
 
 **Portável de 64 bits para Windows (não requer instalação):**
 
-[markdown-sheet-v1.6.0.exe.dat](https://github.com/5843435/markdown-sheet/raw/main/markdown-sheet-v1.6.0.exe.dat)
+[MarkdownEDI-v1.0.0.exe.dat](https://github.com/taka-toku/MarkdownEDI/raw/main/MarkdownEDI-v1.0.0.exe.dat)
 
 > Distribuído com a extensão `.dat` para ambientes em que downloads das GitHub Releases são bloqueados.
 
 ### Passos de configuração
 1. Baixe pelo link acima
-2. Renomeie o arquivo para `markdown-sheet.exe`
+2. Renomeie o arquivo para `MarkdownEDI.exe`
 3. **Clique com o botão direito no exe → Propriedades → marque "Desbloquear" em "Segurança: Este arquivo veio de…" → OK**
 4. Dê um duplo clique para executar
 
@@ -57,12 +58,36 @@ Os artefatos do build são gravados em `src-tauri/target/release/bundle/msi/`.
 | --- | --- |
 | Framework | Tauri 2 + React 19 |
 | Linguagem | TypeScript |
-| Ferramenta de build | Vite 6 |
-| Analisador de Markdown | marked v17 (GFM) |
+| Ferramenta de build | Vite 8 |
+| Analisador de Markdown | marked v18 (GFM) |
 | Diagramas | Mermaid v11 |
 | Realce de sintaxe | highlight.js |
 | Exportação de PDF | html2pdf.js |
 | Internacionalização | i18n personalizado e leve (7 idiomas, sem dependências em tempo de execução) |
+
+## Uso pela linha de comando
+
+Converte Markdown para HTML sem abrir a interface gráfica. A conversão só é executada quando `-o` é informado.
+
+```bash
+# Arquivo único
+MarkdownEDI notes.md -o notes.html
+
+# Todos os .md / .markdown diretamente dentro de uma pasta
+MarkdownEDI docs -o docs-html
+
+# Converte também as subpastas, mantendo a estrutura na pasta de saída
+MarkdownEDI docs -o docs-html -r
+```
+
+- `-o`, `--output <PATH>`: arquivo de saída (entrada de arquivo) ou pasta de saída (entrada de pasta). Obrigatório para converter.
+- `-r`, `--recursive`: somente para entrada de pasta; inclui as subpastas. Pastas ocultas são ignoradas.
+- `MarkdownEDI notes.md` sem `-o` continua abrindo a interface gráfica.
+- Uma pasta de entrada sem `-o` gera erro.
+
+A ferramenta exibe cada arquivo convertido e termina com código de saída 1 se algum arquivo falhar.
+
+Fórmulas (`$...$`, `$$...$$`, ```` ```math ````) e diagramas Mermaid são incorporados ao HTML gerado, então funcionam sem conexão. Blocos de código recebem realce de sintaxe com [syntect](https://github.com/trishume/syntect) (cores inline).
 
 ## Atalhos de teclado
 
@@ -115,7 +140,7 @@ graph LR
             subgraph HOOKS["Shared logic"]
                 UTE["Table edit helpers"]
                 UUR["Undo / redo"]
-                MDPJS["Text parsing (sub-process)"]
+                MDPJS["Text parsing (markdownParser.ts)"]
             end
 
             subgraph EXTLIB["External libraries"]
@@ -168,8 +193,8 @@ flowchart LR
     end
 
     subgraph TABLE_FLOW["Table editing"]
-        TABLED["TableEditor\n(Excel-like UI)"]
-        UNDO["useUndoRedo\nsnapshot management"]
+        TABLED["Inline cell editing\n(MarkdownPreview)"]
+        UNDO["Undo stack\n(App.tsx)"]
         REBUILD["rebuildDocument()\nMarkdown rebuild"]
     end
 
@@ -197,14 +222,13 @@ graph TD
     App --> Toolbar["Toolbar\nSave, Undo, Theme, Export"]
     App --> FileTree["FileTree\n.md file list"]
     App --> SearchReplace["SearchReplace\ntext mode / table mode"]
-    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings"]
-    App --> TableEditor["TableEditor\ncell edit, Tab nav\ncontext menu"]
-
-    TableEditor --> ContextMenu["ContextMenu\nadd/remove rows & cols"]
-
-    App -..->|uses| useTableEditor["useTableEditor\nupdateCell / addRow\naddColumn / deleteRow"]
-    useTableEditor -..->|uses| useUndoRedo["useUndoRedo(T)\npush / undo / redo / reset"]
+    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings\ninline cell editing"]
+    App --> TableContextMenu["TableContextMenu\nCSV export, add/remove rows & cols"]
 ```
+
+## Agradecimentos
+
+Este repositório é um fork de [5843435/markdown-sheet](https://github.com/5843435/markdown-sheet). Agradecemos ao autor original por criar o projeto.
 
 ## Licença
 

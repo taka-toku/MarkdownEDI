@@ -1,4 +1,4 @@
-# Markdown Studio
+# MarkdownEDI
 
 [English](README.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [Español](README.es.md) · [हिन्दी](README.hi.md) · **العربية** · [Português](README.pt.md)
 
@@ -13,6 +13,7 @@
 - **البحث والاستبدال** — يعمل في وضع المعاينة (النص كاملاً) وفي وضع تحرير الجداول على حد سواء
 - **إعدادات الخط والعرض** — خطوط قابلة للضبط (بما في ذلك الخطوط اليابانية مثل Meiryo وYu Gothic وMS PMincho)، وحجم الخط، وارتفاع السطر
 - **التصدير** — PDF وHTML وWord (.docx) ونسخ منسّق (غني) إلى الحافظة
+- **التحويل من سطر الأوامر** — حوّل ملفات `.md` أو مجلدات (مع `-r`) إلى HTML دون فتح الواجهة الرسومية ([الاستخدام من سطر الأوامر](#الاستخدام-من-سطر-الأوامر))
 - **شجرة الملفات** — افتح مجلداً وتصفّح ملفات `.md` وبدّل بينها
 - **السمة** — تبديل بين الوضع الفاتح والداكن
 - **إخفاء المحرّر** — التبديل إلى وضع المعاينة فقط (Ctrl+\\)
@@ -24,13 +25,13 @@
 
 **نسخة محمولة لنظام Windows 64-bit (لا تتطلب تثبيتاً):**
 
-[markdown-sheet-v1.6.0.exe.dat](https://github.com/5843435/markdown-sheet/raw/main/markdown-sheet-v1.6.0.exe.dat)
+[MarkdownEDI-v1.0.0.exe.dat](https://github.com/taka-toku/MarkdownEDI/raw/main/MarkdownEDI-v1.0.0.exe.dat)
 
 > يُوزَّع بامتداد `.dat` من أجل البيئات التي يُحظر فيها التنزيل من GitHub Releases.
 
 ### خطوات الإعداد
 1. نزّل الملف من الرابط أعلاه
-2. أعد تسمية الملف إلى `markdown-sheet.exe`
+2. أعد تسمية الملف إلى `MarkdownEDI.exe`
 3. **انقر بزر الماوس الأيمن على ملف exe ← Properties ← فعّل "Unblock" ضمن "Security: This file came from…" ← OK**
 4. انقر نقراً مزدوجاً للتشغيل
 
@@ -57,12 +58,36 @@ npm run tauri build
 | --- | --- |
 | إطار العمل | Tauri 2 + React 19 |
 | اللغة | TypeScript |
-| أداة البناء | Vite 6 |
-| محلّل Markdown | marked v17 (GFM) |
+| أداة البناء | Vite 8 |
+| محلّل Markdown | marked v18 (GFM) |
 | المخططات | Mermaid v11 |
 | تمييز بناء الجملة | highlight.js |
 | تصدير PDF | html2pdf.js |
 | التدويل | i18n مخصّص خفيف الوزن (7 لغات، بدون تبعيات وقت التشغيل) |
+
+## الاستخدام من سطر الأوامر
+
+حوّل Markdown إلى HTML دون فتح الواجهة الرسومية. لا يتم التحويل إلا عند تحديد `-o`.
+
+```bash
+# ملف واحد
+MarkdownEDI notes.md -o notes.html
+
+# جميع ملفات .md / .markdown الموجودة مباشرة داخل مجلد
+MarkdownEDI docs -o docs-html
+
+# تحويل المجلدات الفرعية أيضاً مع الحفاظ على بنيتها داخل مجلد الإخراج
+MarkdownEDI docs -o docs-html -r
+```
+
+- `-o`، `--output <PATH>`: ملف الإخراج (لإدخال ملف) أو مجلد الإخراج (لإدخال مجلد). مطلوب للتحويل.
+- `-r`، `--recursive`: لإدخال المجلدات فقط؛ يتضمن المجلدات الفرعية. تُتخطى المجلدات المخفية.
+- يستمر `MarkdownEDI notes.md` بدون `-o` في فتح الواجهة الرسومية.
+- إدخال مجلد بدون `-o` يُنتج خطأً.
+
+يعرض الأمر كل ملف تم تحويله، وينتهي برمز الخروج 1 إذا فشل أي ملف.
+
+تُدمج الصيغ الرياضية (`$...$`، `$$...$$`، ```` ```math ````) ومخططات Mermaid في HTML الناتج، لذا تعمل دون اتصال بالإنترنت. تُبرز كتل الشيفرة باستخدام [syntect](https://github.com/trishume/syntect) (ألوان مضمنة).
 
 ## اختصارات لوحة المفاتيح
 
@@ -115,7 +140,7 @@ graph LR
             subgraph HOOKS["Shared logic"]
                 UTE["Table edit helpers"]
                 UUR["Undo / redo"]
-                MDPJS["Text parsing (sub-process)"]
+                MDPJS["Text parsing (markdownParser.ts)"]
             end
 
             subgraph EXTLIB["External libraries"]
@@ -168,8 +193,8 @@ flowchart LR
     end
 
     subgraph TABLE_FLOW["Table editing"]
-        TABLED["TableEditor\n(Excel-like UI)"]
-        UNDO["useUndoRedo\nsnapshot management"]
+        TABLED["Inline cell editing\n(MarkdownPreview)"]
+        UNDO["Undo stack\n(App.tsx)"]
         REBUILD["rebuildDocument()\nMarkdown rebuild"]
     end
 
@@ -197,14 +222,13 @@ graph TD
     App --> Toolbar["Toolbar\nSave, Undo, Theme, Export"]
     App --> FileTree["FileTree\n.md file list"]
     App --> SearchReplace["SearchReplace\ntext mode / table mode"]
-    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings"]
-    App --> TableEditor["TableEditor\ncell edit, Tab nav\ncontext menu"]
-
-    TableEditor --> ContextMenu["ContextMenu\nadd/remove rows & cols"]
-
-    App -..->|uses| useTableEditor["useTableEditor\nupdateCell / addRow\naddColumn / deleteRow"]
-    useTableEditor -..->|uses| useUndoRedo["useUndoRedo(T)\npush / undo / redo / reset"]
+    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings\ninline cell editing"]
+    App --> TableContextMenu["TableContextMenu\nCSV export, add/remove rows & cols"]
 ```
+
+## شكر وتقدير
+
+هذا المستودع نسخة متفرّعة (fork) من [5843435/markdown-sheet](https://github.com/5843435/markdown-sheet). شكراً للمؤلف الأصلي على إنشاء هذا المشروع.
 
 ## الرخصة
 

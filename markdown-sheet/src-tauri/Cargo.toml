@@ -1,6 +1,6 @@
 [package]
 name = "markdown-sheet"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "MIT"
 
@@ -9,7 +9,7 @@ name = "markdown_sheet_lib"
 crate-type = ["lib", "cdylib", "staticlib"]
 
 [[bin]]
-name = "markdown-sheet"
+name = "MarkdownEDI"
 path = "src/main.rs"
 
 [dependencies]
@@ -19,6 +19,8 @@ tauri-plugin-fs = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-single-instance = "2.4.1"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+syntect = { version = "5", default-features = false, features = ["default-fancy", "html"] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
