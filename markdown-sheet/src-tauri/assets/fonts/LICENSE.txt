@@ -1,0 +1,4 @@
+KaTeX fonts (KaTeX_*.woff2) are licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). The full license text and copyright notices are in OFL.txt
+in this folder. Copied from the katex@0.18.1 npm package. The KaTeX JavaScript and CSS are
+MIT licensed (Khan Academy and contributors).

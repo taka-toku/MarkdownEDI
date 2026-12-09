@@ -1,4 +1,4 @@
-# Markdown Studio
+# MarkdownEDI
 
 [English](README.md) · **日本語** · [简体中文](README.zh.md) · [Español](README.es.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Português](README.pt.md)
 
@@ -13,6 +13,7 @@ Tauri 2 + React 製の Windows デスクトップ向け Markdown エディタ。
 - **検索・置換** — プレビューモード（テキスト全体）／テーブル編集モード両対応
 - **フォント・表示設定** — メイリオ / 游ゴシック / MS P明朝 など日本語フォントに対応、フォントサイズ・行間も調整可能
 - **エクスポート** — PDF 出力、HTML エクスポート、Word（.docx）、書式付きクリップボードコピー
+- **コマンドライン変換** — GUI を開かずに `.md` ファイルやフォルダ（`-r` 付き）を HTML に変換（[コマンドラインの使い方](#コマンドラインの使い方)）
 - **ファイルツリー** — フォルダを開いて `.md` ファイルを一覧表示・切替
 - **テーマ** — ライト / ダーク切替
 - **エディタ非表示** — プレビュー専用モードへ切替（Ctrl+\\）
@@ -24,13 +25,13 @@ Tauri 2 + React 製の Windows デスクトップ向け Markdown エディタ。
 
 **Windows 64bit ポータブル版（インストール不要）:**
 
-[markdown-sheet-v1.6.0.exe.dat](https://github.com/5843435/markdown-sheet/raw/main/markdown-sheet-v1.6.0.exe.dat)
+[MarkdownEDI-v1.0.0.exe.dat](https://github.com/taka-toku/MarkdownEDI/raw/main/MarkdownEDI-v1.0.0.exe.dat)
 
 > GitHub Releases からのダウンロードがブロックされる環境向けに `.dat` 拡張子で配布しています。
 
 ### セットアップ手順
 1. 上のリンクからダウンロード
-2. ファイル名を `markdown-sheet.exe` にリネーム
+2. ファイル名を `MarkdownEDI.exe` にリネーム
 3. **exe を右クリック → プロパティ → 「セキュリティ: このファイルは…」の「許可する」にチェック → OK**
 4. ダブルクリックで実行
 
@@ -57,12 +58,36 @@ npm run tauri build
 | --- | --- |
 | フレームワーク | Tauri 2 + React 19 |
 | 言語 | TypeScript |
-| ビルドツール | Vite 6 |
-| Markdown パーサー | marked v17 (GFM) |
+| ビルドツール | Vite 8 |
+| Markdown パーサー | marked v18 (GFM) |
 | 図ダイアグラム | Mermaid v11 |
 | シンタックスハイライト | highlight.js |
 | PDF 出力 | html2pdf.js |
 | 国際化 | 軽量な自前 i18n（7 言語・ランタイム依存なし） |
+
+## コマンドラインの使い方
+
+GUI を開かずに Markdown を HTML に変換します。変換は `-o` を指定した場合のみ実行されます。
+
+```bash
+# 単一ファイル
+MarkdownEDI notes.md -o notes.html
+
+# フォルダ直下の .md / .markdown をすべて変換
+MarkdownEDI docs -o docs-html
+
+# サブフォルダも変換し、構造を出力先に再現
+MarkdownEDI docs -o docs-html -r
+```
+
+- `-o`、`--output <PATH>`: 単一ファイルの場合は出力ファイル、フォルダの場合は出力フォルダ。変換には必須です。
+- `-r`、`--recursive`: フォルダ入力のみ。サブフォルダも対象にします。隠しフォルダは除外されます。
+- `MarkdownEDI notes.md` のように `-o` を付けない場合は、従来どおり GUI が起動します。
+- `-o` のないフォルダ指定はエラーになります。
+
+変換したファイルを表示し、失敗したファイルがあれば終了コード 1 で終了します。
+
+数式（`$...$`、`$$...$$`、```` ```math ````）と Mermaid 図は出力 HTML に埋め込まれるため、オフラインでも表示できます。コードブロックは [syntect](https://github.com/trishume/syntect) で色分けされます（インラインスタイル）。
 
 ## キーボードショートカット
 
@@ -115,7 +140,7 @@ graph LR
             subgraph HOOKS["共通機能"]
                 UTE["表の編集支援"]
                 UUR["戻る／進む機能"]
-                MDPJS["文章の解析（サブ処理）"]
+                MDPJS["文章の解析（markdownParser.ts）"]
             end
 
             subgraph EXTLIB["外部機能"]
@@ -168,8 +193,8 @@ flowchart LR
     end
 
     subgraph TABLE_FLOW["テーブル編集"]
-        TABLED["TableEditor\n(Excel風 UI)"]
-        UNDO["useUndoRedo\nスナップショット管理"]
+        TABLED["セル直接編集\n(MarkdownPreview)"]
+        UNDO["Undo スタック\n(App.tsx)"]
         REBUILD["rebuildDocument()\nMarkdown 再構築"]
     end
 
@@ -197,14 +222,13 @@ graph TD
     App --> Toolbar["Toolbar\n保存・Undo・テーマ・エクスポート"]
     App --> FileTree["FileTree\n.md ファイル一覧"]
     App --> SearchReplace["SearchReplace\ntext mode / table mode"]
-    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nフォント・行間設定"]
-    App --> TableEditor["TableEditor\nセル編集・Tab移動\nコンテキストメニュー"]
-
-    TableEditor --> ContextMenu["ContextMenu\n行列追加・削除"]
-
-    App -..->|uses| useTableEditor["useTableEditor\nupdateCell / addRow\naddColumn / deleteRow"]
-    useTableEditor -..->|uses| useUndoRedo["useUndoRedo(T)\npush / undo / redo / reset"]
+    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nフォント・行間設定・セル直接編集"]
+    App --> TableContextMenu["TableContextMenu\nCSV 出力・行列追加・削除"]
 ```
+
+## 謝辞
+
+このリポジトリは [5843435/markdown-sheet](https://github.com/5843435/markdown-sheet) からフォークしたものです。原作者の方に感謝いたします。
 
 ## ライセンス
 

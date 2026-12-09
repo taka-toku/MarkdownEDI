@@ -1,4 +1,4 @@
-# Markdown Studio
+# MarkdownEDI
 
 [English](README.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [Español](README.es.md) · **हिन्दी** · [العربية](README.ar.md) · [Português](README.pt.md)
 
@@ -13,6 +13,7 @@ Tauri 2 + React के साथ बनाया गया Windows डेस्�
 - **खोजें और बदलें** — प्रीव्यू मोड (पूरा टेक्स्ट) और टेबल एडिट मोड दोनों में काम करता है
 - **फ़ॉन्ट और डिस्प्ले सेटिंग्स** — समायोज्य फ़ॉन्ट (Meiryo, Yu Gothic, MS PMincho जैसे जापानी फ़ॉन्ट सहित), फ़ॉन्ट आकार और लाइन ऊँचाई
 - **एक्सपोर्ट** — PDF, HTML, Word (.docx) और रिच (फ़ॉर्मेट किया गया) क्लिपबोर्ड कॉपी
+- **कमांड-लाइन रूपांतरण** — GUI खोले बिना `.md` फ़ाइलों या फ़ोल्डरों (`-r` के साथ) को HTML में बदलें ([कमांड-लाइन उपयोग](#कमांड-लाइन-उपयोग))
 - **फ़ाइल ट्री** — एक फ़ोल्डर खोलें और `.md` फ़ाइलों के बीच ब्राउज़ करें/स्विच करें
 - **थीम** — लाइट / डार्क टॉगल
 - **एडिटर छिपाएँ** — केवल-प्रीव्यू मोड पर स्विच करें (Ctrl+\\)
@@ -24,13 +25,13 @@ Tauri 2 + React के साथ बनाया गया Windows डेस्�
 
 **Windows 64-bit पोर्टेबल (इंस्टॉल की आवश्यकता नहीं):**
 
-[markdown-sheet-v1.6.0.exe.dat](https://github.com/5843435/markdown-sheet/raw/main/markdown-sheet-v1.6.0.exe.dat)
+[MarkdownEDI-v1.0.0.exe.dat](https://github.com/taka-toku/MarkdownEDI/raw/main/MarkdownEDI-v1.0.0.exe.dat)
 
 > ऐसे वातावरण के लिए `.dat` एक्सटेंशन के साथ वितरित किया गया है जहाँ GitHub Releases से डाउनलोड अवरुद्ध हैं।
 
 ### सेटअप चरण
 1. ऊपर दिए गए लिंक से डाउनलोड करें
-2. फ़ाइल का नाम बदलकर `markdown-sheet.exe` करें
+2. फ़ाइल का नाम बदलकर `MarkdownEDI.exe` करें
 3. **exe पर राइट-क्लिक करें → Properties → "Security: This file came from…" के अंतर्गत "Unblock" चेक करें → OK**
 4. चलाने के लिए डबल-क्लिक करें
 
@@ -57,12 +58,36 @@ npm run tauri build
 | --- | --- |
 | फ़्रेमवर्क | Tauri 2 + React 19 |
 | भाषा | TypeScript |
-| बिल्ड टूल | Vite 6 |
-| Markdown पार्सर | marked v17 (GFM) |
+| बिल्ड टूल | Vite 8 |
+| Markdown पार्सर | marked v18 (GFM) |
 | डायग्राम | Mermaid v11 |
 | सिंटैक्स हाइलाइटिंग | highlight.js |
 | PDF एक्सपोर्ट | html2pdf.js |
 | अंतरराष्ट्रीयकरण | हल्का कस्टम i18n (7 भाषाएँ, कोई रनटाइम निर्भरता नहीं) |
+
+## कमांड-लाइन उपयोग
+
+GUI खोले बिना Markdown को HTML में बदलें। रूपांतरण तभी चलता है जब `-o` दिया गया हो।
+
+```bash
+# एकल फ़ाइल
+MarkdownEDI notes.md -o notes.html
+
+# फ़ोल्डर में सीधे मौजूद सभी .md / .markdown फ़ाइलें
+MarkdownEDI docs -o docs-html
+
+# सबफ़ोल्डर भी बदलें, और आउटपुट फ़ोल्डर में उनकी संरचना वैसी ही रखें
+MarkdownEDI docs -o docs-html -r
+```
+
+- `-o`, `--output <PATH>`: फ़ाइल इनपुट के लिए आउटपुट फ़ाइल, फ़ोल्डर इनपुट के लिए आउटपुट फ़ोल्डर। रूपांतरण के लिए आवश्यक।
+- `-r`, `--recursive`: केवल फ़ोल्डर इनपुट के लिए; सबफ़ोल्डर भी शामिल। छिपे फ़ोल्डर छोड़ दिए जाते हैं।
+- `-o` के बिना `MarkdownEDI notes.md` अब भी GUI खोलता है।
+- `-o` के बिना फ़ोल्डर इनपुट त्रुटि देता है।
+
+CLI हर बदली गई फ़ाइल दिखाता है, और यदि कोई फ़ाइल विफल हो तो एग्ज़िट कोड 1 के साथ समाप्त होता है।
+
+गणितीय सूत्र (`$...$`, `$$...$$`, ```` ```math ````) और Mermaid डायग्राम आउटपुट HTML में एम्बेड होते हैं, इसलिए ऑफ़लाइन भी काम करते हैं। कोड ब्लॉक [syntect](https://github.com/trishume/syntect) से हाइलाइट होते हैं (इनलाइन रंग)।
 
 ## कीबोर्ड शॉर्टकट
 
@@ -115,7 +140,7 @@ graph LR
             subgraph HOOKS["Shared logic"]
                 UTE["Table edit helpers"]
                 UUR["Undo / redo"]
-                MDPJS["Text parsing (sub-process)"]
+                MDPJS["Text parsing (markdownParser.ts)"]
             end
 
             subgraph EXTLIB["External libraries"]
@@ -168,8 +193,8 @@ flowchart LR
     end
 
     subgraph TABLE_FLOW["Table editing"]
-        TABLED["TableEditor\n(Excel-like UI)"]
-        UNDO["useUndoRedo\nsnapshot management"]
+        TABLED["Inline cell editing\n(MarkdownPreview)"]
+        UNDO["Undo stack\n(App.tsx)"]
         REBUILD["rebuildDocument()\nMarkdown rebuild"]
     end
 
@@ -197,14 +222,13 @@ graph TD
     App --> Toolbar["Toolbar\nSave, Undo, Theme, Export"]
     App --> FileTree["FileTree\n.md file list"]
     App --> SearchReplace["SearchReplace\ntext mode / table mode"]
-    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings"]
-    App --> TableEditor["TableEditor\ncell edit, Tab nav\ncontext menu"]
-
-    TableEditor --> ContextMenu["ContextMenu\nadd/remove rows & cols"]
-
-    App -..->|uses| useTableEditor["useTableEditor\nupdateCell / addRow\naddColumn / deleteRow"]
-    useTableEditor -..->|uses| useUndoRedo["useUndoRedo(T)\npush / undo / redo / reset"]
+    App --> MarkdownPreview["MarkdownPreview\nmarked + mermaid + hljs\nfont / line-height settings\ninline cell editing"]
+    App --> TableContextMenu["TableContextMenu\nCSV export, add/remove rows & cols"]
 ```
+
+## आभार
+
+यह रिपॉज़िटरी [5843435/markdown-sheet](https://github.com/5843435/markdown-sheet) का फ़ोर्क है। इस प्रोजेक्ट को बनाने के लिए मूल लेखक का धन्यवाद।
 
 ## लाइसेंस
 
